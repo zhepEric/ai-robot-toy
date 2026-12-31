@@ -1,0 +1,22 @@
+{
+  "name": "ai-robot-toy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Android 手机浏览器 3D 全身会跳舞的 Q 版 AI 虚拟机器人玩具（免费想/听/说方案）",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "build:start": "vite build && node server/index.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "msedge-tts": "^2.0.4",
+    "multer": "^2.0.1",
+    "three": "^0.176.0"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5"
+  }
+}

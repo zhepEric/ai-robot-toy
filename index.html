@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <title>星仔 Nova · 3D Q版 AI 编舞机器人</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Three.js 全屏渲染画布容器 -->
+      <div id="scene-container" aria-label="3D 机器人舞台"></div>
+
+      <!-- 顶部状态与快捷控制栏 -->
+      <header class="top-bar">
+        <div class="status-group">
+          <div class="bot-badge">
+            <span class="status-dot" id="status-dot"></span>
+            <span class="bot-name">星仔 Nova</span>
+          </div>
+          <div class="mood-pill" id="mood-pill" title="星仔当前心情值">
+            <span id="mood-emoji">😊</span>
+            <span id="mood-value">85</span>
+          </div>
+          <span class="provider-chip" id="provider-chip">演示大脑</span>
+        </div>
+        <div class="top-actions">
+          <button id="btn-mute" class="icon-btn" type="button" title="静音/开启声音" aria-label="静音切换">
+            🔊
+          </button>
+          <button id="btn-settings" class="icon-btn" type="button" title="设置免费模型与语音" aria-label="打开设置">
+            ⚙️
+          </button>
+        </div>
+      </header>
+
+      <!-- 轻提示浮层 -->
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- 对话气泡区 -->
+      <section class="bubble-zone" aria-live="polite">
+        <div id="perf-badge" class="perf-badge hidden"></div>
+        <div id="user-caption" class="user-caption hidden"></div>
+        <div id="bot-bubble" class="bot-bubble">
+          <span id="bot-bubble-text">点我唤醒星仔，看我跳太空步和自由编舞哦～</span>
+        </div>
+      </section>
+
+      <!-- 底部触控与语音交互区 -->
+      <footer class="bottom-dock">
+        <div class="quick-actions">
+          <button class="chip-btn" type="button" data-quick="mj">🎩 杰克逊</button>
+          <button class="chip-btn" type="button" data-quick="dance">💃 跳舞</button>
+          <button class="chip-btn" type="button" data-quick="trick">⚡ 绝活</button>
+          <button class="chip-btn" type="button" data-quick="funny">🤪 搞笑</button>
+          <button class="chip-btn" type="button" id="btn-toggle-input">⌨️ 打字</button>
+        </div>
+
+        <!-- 可折叠文本输入栏 -->
+        <form id="text-form" class="text-form hidden">
+          <input
+            id="text-input"
+            type="text"
+            maxlength="200"
+            placeholder="对星仔说：跳一段迈克尔杰克逊 / 打太极"
+            autocomplete="off"
+          />
+          <button id="btn-send" class="send-btn" type="submit">发送</button>
+        </form>
+
+        <!-- 中央语音主按钮 -->
+        <div class="mic-row">
+          <span class="touch-hint" id="touch-hint">👆 试试摸头、戳脸、戳肚子、点脚脚</span>
+          <button id="btn-mic" class="mic-btn" type="button" aria-label="开始或停止说话">
+            <span class="mic-ring"></span>
+            <span class="mic-icon" id="mic-icon">🎤</span>
+          </button>
+          <span class="mic-label" id="mic-label">点一下和我说话</span>
+        </div>
+      </footer>
+
+      <!-- 首次唤醒遮罩（用于解锁手机浏览器音频播放权限） -->
+      <div id="wake-overlay" class="wake-overlay">
+        <div class="wake-card">
+          <div class="wake-avatar">🤖</div>
+          <h1>星仔 Nova</h1>
+          <p>会听会说、现场编舞、会跳太空步的<br />3D Q 版 AI 桌面小机器人</p>
+          <button id="btn-wake" class="wake-btn" type="button">点我唤醒星仔 ⚡</button>
+          <div class="wake-tips">
+            <span>🆓 零配置免费开玩</span>
+            <span>👆 支持全屏触碰反馈</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 设置弹窗 -->
+      <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="modal-backdrop" id="modal-backdrop"></div>
+        <div class="modal-sheet">
+          <div class="modal-header">
+            <h2 id="settings-title">免费模型与语音设置</h2>
+            <button id="btn-close-settings" class="close-btn" type="button" aria-label="关闭设置">✕</button>
+          </div>
+
+          <div class="modal-body">
+            <section class="setting-section">
+              <h3>🧠 大脑（想 — 免费 LLM）</h3>
+              <label class="field">
+                <span>服务商</span>
+                <select id="set-llm-provider">
+                  <option value="demo">内置演示大脑（免 Key，开箱即玩）</option>
+                  <option value="zhipu">智谱 AI（glm-4-flash · 国内长期免费）</option>
+                  <option value="siliconflow">硅基流动（Qwen2.5-7B · 国内免费轻量）</option>
+                  <option value="gemini">Google Gemini（gemini-2.5-flash · 免费层）</option>
+                  <option value="openrouter">OpenRouter（openrouter/free · 免费路由）</option>
+                  <option value="custom">自定义 OpenAI 兼容接口（百炼/火山/Ollama）</option>
+                </select>
+              </label>
+              <label class="field" id="field-llm-key">
+                <span>API Key（仅存本机浏览器或走服务端环境变量）</span>
+                <input id="set-llm-key" type="password" placeholder="留空则自动尝试服务端 .env 环境变量" />
+              </label>
+              <label class="field" id="field-llm-model">
+                <span>模型名称（可选）</span>
+                <input id="set-llm-model" type="text" placeholder="留空使用默认免费推荐模型" />
+              </label>
+              <label class="field" id="field-llm-baseurl">
+                <span>自定义 Base URL</span>
+                <input id="set-llm-baseurl" type="url" placeholder="例如 https://dashscope.aliyuncs.com/compatible-mode/v1" />
+              </label>
+              <p class="setting-note" id="llm-provider-tip">
+                提示：演示大脑无需 API Key，已内置舞蹈/搞笑/摸头等丰富中文回复。
+              </p>
+            </section>
+
+            <section class="setting-section">
+              <h3>👂 语音识别（听 — 免费 ASR）</h3>
+              <label class="field">
+                <span>识别方式</span>
+                <select id="set-asr-provider">
+                  <option value="auto">自动（优先浏览器原生，失败时回退云端免费 ASR）</option>
+                  <option value="browser">仅浏览器原生 Web Speech API（免 Key）</option>
+                  <option value="siliconflow">硅基流动 SenseVoiceSmall（国内直连）</option>
+                  <option value="groq">Groq Whisper-large-v3-turbo（海外免费）</option>
+                </select>
+              </label>
+              <label class="field" id="field-asr-key">
+                <span>ASR API Key（硅基流动可与大脑共用，留空用服务端 Key）</span>
+                <input id="set-asr-key" type="password" placeholder="选填，仅走云端录音识别时需要" />
+              </label>
+            </section>
+
+            <section class="setting-section">
+              <h3>🗣️ 语音合成（说 — 免费 TTS）</h3>
+              <label class="field">
+                <span>合成方式</span>
+                <select id="set-tts-provider">
+                  <option value="edge">Edge TTS 免费中文萌音（推荐，失败自动降级）</option>
+                  <option value="browser">浏览器系统自带 TTS（离线呆萌机器人音）</option>
+                </select>
+              </label>
+              <label class="field" id="field-tts-voice">
+                <span>星仔音色</span>
+                <select id="set-tts-voice">
+                  <option value="zh-CN-XiaoyiNeural">晓伊（活泼俏皮少女）</option>
+                  <option value="zh-CN-XiaoxiaoNeural">晓晓（温柔可爱甜美）</option>
+                  <option value="zh-CN-YunxiNeural">云希（阳光元气少年）</option>
+                  <option value="zh-CN-liaoning-XiaobeiNeural">晓北（搞笑东北大姐腔）</option>
+                </select>
+              </label>
+              <label class="field checkbox-field">
+                <input id="set-bgm-enabled" type="checkbox" checked />
+                <span>跳舞时自动播放律动背景节奏（Web Audio 合成）</span>
+              </label>
+            </section>
+
+            <section class="setting-section">
+              <h3>📱 Android 手机访问指引</h3>
+              <div class="connect-box">
+                <div><strong>无线 Wi-Fi（推荐，支持麦克风）：</strong><code id="info-https-url">获取中...</code></div>
+                <div class="mini-tip">首次打开自签名 HTTPS 提示“不安全”时，点「高级 → 继续前往」即可正常使用麦克风。</div>
+                <div><strong>USB 数据线：</strong><code>adb reverse tcp:3000 tcp:3000</code> 后打开 <code id="info-http-url">http://localhost:3000</code></div>
+                <div><strong>TTS 状态：</strong><span id="info-tts-status">检测中...</span></div>
+              </div>
+            </section>
+          </div>
+
+          <div class="modal-footer">
+            <button id="btn-reset-settings" class="secondary-btn" type="button">重置默认</button>
+            <button id="btn-save-settings" class="primary-btn" type="button">保存设置</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

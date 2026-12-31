@@ -1,0 +1,18 @@
+{
+  "name": "星仔 Nova AI 机器人",
+  "short_name": "星仔 Nova",
+  "description": "会听会说、会现场编舞和跳太空步的 3D Q 版 AI 虚拟机器人",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
