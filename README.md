@@ -4,6 +4,19 @@
 
 ---
 
+## 效果演示
+
+<p align="center">
+  <img src="./assets/demo-mj.gif" width="260" alt="星仔 Nova 迈克尔·杰克逊太空步演示" />
+</p>
+<p align="center"><sub>👆 实机竖屏录屏：一键触发「🎩 杰克逊」—— 戴礼帽 → 聚光灯亮起 → 太空步 → 45° 反重力前倾 → 疾速旋转定格</sub></p>
+
+| 摸头爱心反馈 | 迈克尔·杰克逊经典秀 | 奥特曼斯派修姆光线 | 免费「想 / 听 / 说」设置 |
+| :---: | :---: | :---: | :---: |
+| <img src="./assets/preview-home.png" width="185" alt="首页与摸头爱心反馈" /> | <img src="./assets/preview-mj.png" width="185" alt="迈克尔·杰克逊经典秀" /> | <img src="./assets/preview-ultraman.png" width="185" alt="奥特曼斯派修姆光线" /> | <img src="./assets/preview-settings.png" width="185" alt="免费想听说设置面板" /> |
+
+---
+
 ## 核心特性
 
 - **3D 全身多关节 Q 版机器人（星仔 Nova）**
